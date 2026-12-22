@@ -1,10 +1,10 @@
 # ArcViewer Standalone Widget (CustomTkinter)
 
-Полностью автономный оффлайн-виджет 3D-просмотра карт Beat Saber для проектов на `customtkinter`. Все онлайн-функции (BeatSaver, BeatLeader/ScoreSaber API, веб-стриминг реплеев, загрузка аватаров, проверка обновлений, внешние ссылки) удалены. Все ресурсы и настройки хранятся строго внутри папки `arcviewer/`.
+Fully offline 3D Beat Saber map preview widget for `customtkinter` applications. All online features (BeatSaver, BeatLeader/ScoreSaber API, web streaming, avatar downloads, update checks, and external links) have been removed. Assets and settings live strictly inside `arcviewer/`.
 
-## Быстрый старт (импорт в свой проект)
+## Quick Start (Embed in Your App)
 
-Скопируйте папку `arcviewer` в ваш проект и импортируйте `ArcViewerWidget`:
+Copy the `arcviewer` folder into your project and import `ArcViewerWidget`:
 
 ```python
 import customtkinter as ctk
@@ -16,29 +16,25 @@ app.geometry("1280x760")
 viewer = ArcViewerWidget(app)
 viewer.pack(fill="both", expand=True)
 
-# Программная загрузка локальной папки карты или .zip-архива
+# Programmatically load a local map folder or .zip archive
 viewer.load_map("path/to/map_or_zip")
-
-# Опционально: загрузка локального .bsor реплея
-# viewer.load_replay("path/to/replay.bsor")
 
 app.mainloop()
 ```
 
-## Запуск как отдельное приложение
+## Run Standalone
 
 ```bash
-py -m arcviewer
-# или сразу с картой:
-py -m arcviewer "path/to/map_folder_or_zip"
+python -m arcviewer
+# or open a map immediately:
+python -m arcviewer "path/to/map_folder_or_zip"
 ```
 
-## Параметры и методы `ArcViewerWidget`
+## `ArcViewerWidget` API
 
 - `ArcViewerWidget(master, settings_path=..., show_top_bar=True, show_info_panel=True, show_timeline=True, on_map_loaded=..., on_difficulty_changed=..., on_time_changed=...)`
-  - Передайте `settings_path=None`, чтобы не создавать файл `user_settings.json`.
-- `load_map(path)` / `load_map_sync(path)` — загрузка папки или `.zip` карты (поддерживаются V2, V3, V4).
-- `load_replay(path)` / `clear_replay()` — локальный просмотр `.bsor` реплея.
+  - Pass `settings_path=None` to skip creating `user_settings.json`.
+- `load_map(path)` / `load_map_sync(path)` — loads a map folder or `.zip` archive (V2, V3, V4).
 - `select_difficulty(difficulty)` / `select_difficulty_by_name(characteristic, rank)`
 - `play()` / `pause()` / `toggle_play()` / `seek(seconds)` / `seek_beat(beat)` / `set_speed(speed)`
 - `set_freecam(enabled)` / `reset_camera()`

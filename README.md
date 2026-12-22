@@ -1,51 +1,53 @@
 # BSLG Standalone — Beat Saber v3 Map Generator
 
-Офлайн-генератор карт **Beat Saber (v3.0.0)** из аудиофайлов (`.mp3`, `.wav`, `.flac`, `.ogg`) с пакетной обработкой, экспортом плейлистов `.bplist`, палитрой из обложки и встроенным 3D-предпросмотром `ArcViewer` (OpenGL 60 FPS + звук).
+Offline **Beat Saber (v3.0.0)** map generator for `.mp3`, `.wav`, `.flac`, and `.ogg` audio files, featuring neural choreography, batch playlist export (`.bplist`), cover-based custom colors, and an embedded 60 FPS OpenGL 3D `ArcViewer` preview with synchronized audio.
 
-## Основные возможности
+## Key Features
 
-- **Офлайн-разделение стемов и нейросети (GPU CUDA / CPU)**:
-  - Локальный `htdemucs` (4 стема: ударные, бас, вокал, мелодия/гитары).
-  - `RhythmTransformerGRU` (30 каналов признаков) — отбор ритмических акцентов, даблов, арок, цепей и бомб.
-  - Двунаправленный MaskGIT `MultiHandFlowTransformer` (66 каналов: Demucs + Mel + Chroma) + база человеческих фраз `phrase_bank.pkl.gz`.
-- **Музыкальная хореография**:
-  - Поддержка `Hard`, `Expert` и `ExpertPlus` (Standard), плавающего темпа (`bpmEvents`) и ручного выбора темпа (`Авто` / `×2` / `÷2` / ручной BPM).
-  - `1/16`-стримы, триоли (`1/3`), быстрые `1/6`-дроби и короткие `1/32`-всплески/сбивки (барабаны и другие инструменты).
-  - Откалиброванное по реальным картам переплетение левой/правой рук через центр без «залипания» строго по краям.
-  - Арки, цепи, стаки одного цвета, наклоны `angleOffset` (v3), боковые/флэш-стены и стены для наклона (без приседательных стен).
-  - Ползунки стиля карты: плотность нот, дроби и стримы, подвижность/кроссоверы, арки и цепи, стены и бомбы, сдвиг `NJS`.
-- **Цветовая палитра карты (SongCore / v3 `_customData`)**:
-  - Режимы: `Стандарт`, `Из обложки` (без искусственного искажения оттенков и ограничений яркости) и `Вручную` (HEX + выбор цвета).
-- **Пакетная генерация и плейлисты `.bplist`**:
-  - Обработка нескольких треков за один запуск с подробным прогресс-баром каждого этапа.
-  - Автоматическое создание плейлиста `.bplist` с точным Beat Saber SHA-1 хешированием и выбором обложки с любого трека из пакета или из отдельного файла.
-- **Встроенный 3D-предпросмотр `ArcViewer`**:
-  - Аппаратный рендер ModernGL (60 FPS) с отражениями, лазерами, кольцами и bloom, синхронный звук и звуки разрезов, управление с клавиатуры (`Пробел` — пауза, `←`/`→` — перемотка).
+- **Offline Stem Separation & Neural Models (GPU CUDA / CPU)**:
+  - Local `htdemucs` (4 stems: drums, bass, vocals, other/melody).
+  - `RhythmTransformerGRU` (30 stem/acoustic feature channels) for beat placement, doubles, arcs, chains, and bombs.
+  - Bidirectional MaskGIT `MultiHandFlowTransformer` (66 channels: Demucs + Mel + Chroma) paired with a human phrase bank (`phrase_bank.pkl.gz`).
+- **Musical Choreography**:
+  - Supports **Hard**, **Expert**, and **ExpertPlus** (Standard), floating tempo (`bpmEvents`), and manual BPM controls (`Auto` / `×2` / `÷2` / custom BPM).
+  - `1/16` streams, triplets (`1/3`), fast `1/6` drum fills, and short `1/32` bursts/rolls across drums and other instruments.
+  - Natural left/right hand lane weaving calibrated against real custom maps (avoiding rigid left/right camping).
+  - v3 arcs, chains, same-color stacks, `angleOffset` tilts, side/flash walls, and lean walls (no crouch/duck walls).
+  - Playstyle sliders: note density, streams/rolls, mobility/crossovers, arcs & chains, walls & bombs, and `NJS` offset.
+- **Custom Color Palettes (SongCore / v3 `_customData`)**:
+  - Modes: **Default**, **From Cover** (raw extracted colors without artificial hue shifts or brightness clamping), and **Manual** (HEX input + color picker).
+- **Batch Processing & `.bplist` Playlists**:
+  - Generate multiple songs in one run with a detailed per-stage progress bar.
+  - Automatically export a `.bplist` playlist with exact Beat Saber SHA-1 hashing and single-track cover selection (from any track in the batch or an external image file).
+- **Embedded 3D Preview (`ArcViewer`)**:
+  - Hardware-accelerated ModernGL renderer (60 FPS) with floor reflections, lasers, rings, HDR bloom, synchronized audio & hitsounds, and keyboard controls (`Space` to play/pause, `←` / `→` to seek).
 
-## Установка (из исходников)
+## Installation (From Source)
 
-1. Клонируйте репозиторий (или скачайте архив исходников).
-2. Скачайте бинарный пакет из **GitHub Releases** (`BSLG-Standalone-Assets-v1.0.0.zip`) и распакуйте его в корень проекта так, чтобы появились:
-   - `models/955717e8-8726e21a.th` (веса Demucs)
+1. Clone this repository (or download the source archive).
+2. Download `BSLG-Standalone-Assets-v1.0.0.zip` from **[GitHub Releases](https://github.com/mistercon55/BSLG/releases/tag/v1.0.0)** and extract it into the project root so you have:
+   - `models/955717e8-8726e21a.th` (Demucs weights)
    - `models/htdemucs.yaml`
    - `models/rhythm_gru.pt`
    - `models/next_note.pt`
    - `models/phrase_bank.pkl.gz`
    - `bin/ffmpeg.exe`
-3. Установите зависимости:
-   - Запустите **`setup.bat`** (требуется Python 3.11+ в `PATH`, создаст `.venv` и поставит пакеты из `requirements.txt`), **либо** положите портативный Python с PyTorch CUDA в папку `runtime/`.
-4. Запустите **`run.bat`**.
+3. Install Python dependencies:
+   - Run **`setup.bat`** (requires Python 3.11+ in `PATH`; creates `.venv` and installs `requirements.txt`), **or** place a portable Python + PyTorch CUDA environment inside `runtime/`.
+4. Launch **`run.bat`**.
 
-## Управление
+## Controls
 
-- **Пробел** — пауза / воспроизведение в 3D-плеере.
-- **← / →** — перемотка назад / вперёд.
-- **Темп (BPM)** — `Авто`, `×2`, `÷2` или ручное значение в поле рядом.
-- **Автор карты** — задаётся в интерфейсе (по умолчанию `BSLG`).
+- **`Space`** — play / pause in the 3D preview.
+- **`←` / `→`** — seek backward / forward.
+- **BPM Mode** — `Auto`, `×2`, `÷2`, or enter a custom BPM value.
+- **Mapper Name** — editable in the UI (defaults to `BSLG`).
 
-## Обучение моделей на своей базе уровней
+*(Note: the desktop GUI currently uses Russian labels.)*
 
-Пайплайн поддерживает шардированный потоковый сбор датасета с докачкой (`--resume`) и обучение на GPU (AMP):
+## Training Models on Your Own Map Library
+
+The training pipeline supports sharded streaming dataset extraction with resume (`--resume`) and GPU mixed-precision (AMP) training:
 
 ```bat
 runtime\python.exe -s -m beatsaber_gen.dataset_builder ^
@@ -59,16 +61,16 @@ runtime\python.exe -s -m beatsaber_gen.dataset_builder ^
   --workers 16
 ```
 
-После обучения веса сохраняются в `models/rhythm_gru.pt` и `models/next_note.pt`.
+Trained weights are saved to `models/rhythm_gru.pt` and `models/next_note.pt`.
 
-## Сторонние компоненты
+## Third-Party Components
 
 - **Demucs (`htdemucs`)** — Meta Research (MIT)
 - **PyTorch** — BSD-3-Clause
-- **FFmpeg** — LGPL/GPL (поставляется отдельно в релизных ассетах)
+- **FFmpeg** — LGPL/GPL (distributed separately in release assets)
 - **CustomTkinter** — MIT
-- **ArcViewer** (локальная офлайн-адаптация виджета предпросмотра)
+- **ArcViewer** (local offline preview widget adaptation)
 
-## Лицензия
+## License
 
 [MIT](LICENSE)

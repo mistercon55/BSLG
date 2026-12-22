@@ -1,27 +1,30 @@
 # BSLG Standalone v1.0.0
 
-Первый публичный релиз офлайн-генератора карт **Beat Saber (v3.0.0)** с нейросетевой хореографией, пакетной генерацией плейлистов `.bplist` и встроенным 3D-плеером `ArcViewer` (OpenGL 60 FPS).
+First public release of **BSLG Standalone** — an offline **Beat Saber (v3.0.0)** map generator with neural choreography, batch `.bplist` playlist export, custom cover-extracted color palettes, and an embedded 3D `ArcViewer` preview (OpenGL 60 FPS).
 
-## Что входит в релиз
-- **Исходный код** (`app.py`, `beatsaber_gen/`, `arcviewer/`, `assets/`, `setup.bat`, `run.bat`, `requirements.txt`).
-- **Релизный архив с моделями и FFmpeg**: `BSLG-Standalone-Assets-v1.0.0.zip` (~208 МБ в распакованном виде):
-  - `models/955717e8-8726e21a.th` — веса Demucs (`htdemucs`)
+## Included Files
+- **Source code**: `app.py`, `beatsaber_gen/`, `arcviewer/`, `assets/`, `setup.bat`, `run.bat`, `requirements.txt`.
+- **Binary release archive**: `BSLG-Standalone-Assets-v1.0.0.zip` (~208 MB unpacked, ~158 MB zipped):
+  - `models/955717e8-8726e21a.th` — Demucs (`htdemucs`) weights
   - `models/htdemucs.yaml`
-  - `models/rhythm_gru.pt` — 30-канальный предсказатель ритма и эффектов v3
-  - `models/next_note.pt` — 66-канальный MaskGIT `MultiHandFlowTransformer`
-  - `models/phrase_bank.pkl.gz` — база фраз
+  - `models/rhythm_gru.pt` — 30-channel rhythm & v3 effects predictor
+  - `models/next_note.pt` — 66-channel MaskGIT `MultiHandFlowTransformer`
+  - `models/phrase_bank.pkl.gz` — human pattern phrase bank
   - `bin/ffmpeg.exe`
+- **Checksum**: `SHA256SUMS.txt` (`98BBA4E1AE36F1A0CCA6FAB53E3A5DA76AE639052DB40338158138A7EA52865E`).
 
-*(Портативный `runtime/` с PyTorch CUDA (~5 ГБ) в репозиторий и релизный архив не включён — для запуска из исходников используйте `setup.bat`.)*
+*(The ~5 GB portable `runtime/` folder with PyTorch CUDA is excluded from the repo and release archive — run `setup.bat` to install dependencies into `.venv`.)*
 
-## Ключевые особенности v1.0.0
-- Поддержка **Hard / Expert / ExpertPlus** (Standard), плавающего темпа (`bpmEvents`) и переключателя темпа (`Авто` / `×2` / `÷2` / ручной BPM).
-- Живая хореография: `1/16`-стримы, триоли, `1/6`-дроби, короткие `1/32`-сбивки (ударные и любые другие инструменты, до 9 нот на `<= 112 BPM`), естественное переплетение левой/правой рук через центр (откалибровано по реальным картам), арки, цепи, стаки, `angleOffset`, флэш-стены и стены для наклона (без приседательных стен).
-- Палитра карты из обложки (без искусственного искажения оттенков и ограничений яркости) или вручную в HEX — с корректным отображением чёрных и тёмных кубов в `ArcViewer`.
-- Пакетная обработка и генерация плейлистов `.bplist` с точным Beat Saber SHA-1 хешем и выбором обложки с конкретного трека.
-- Подробный прогресс-бар по всем этапам генерации и 3D-предпросмотр со звуком и управлением с клавиатуры (`Пробел`, `←`, `→`).
+## Highlights
+- **Hard / Expert / ExpertPlus** (Standard), floating tempo (`bpmEvents`), and tempo overrides (`Auto` / `×2` / `÷2` / manual BPM).
+- Expressive choreography: `1/16` streams, triplets, `1/6` fills, short `1/32` bursts across drums and other instruments (up to 9 notes at `<= 112 BPM`), natural center-weaving hand flow calibrated on real custom maps, arcs, chains, same-color stacks, `angleOffset` tilts, flash walls, and lean walls (no crouch walls).
+- Custom color palettes extracted directly from cover art (no artificial clamping or hue shifts) or set manually in HEX — with accurate dark/black cube rendering in `ArcViewer`.
+- Batch processing and `.bplist` playlist generation with exact Beat Saber SHA-1 hashing and single-track cover selection.
+- Detailed per-stage progress bar and 3D preview with audio, hitsounds, and keyboard controls (`Space`, `←`, `→`).
 
-## Быстрый старт
-1. Скачайте исходники (или `git clone`) и распакуйте `BSLG-Standalone-Assets-v1.0.0.zip` в корень проекта.
-2. Запустите `setup.bat` (Python 3.11+).
-3. Запустите `run.bat`.
+## Quick Start
+1. Clone this repository (or download the source archive) and extract `BSLG-Standalone-Assets-v1.0.0.zip` into the project root.
+2. Run `setup.bat` (requires Python 3.11+ in `PATH`).
+3. Run `run.bat`.
+
+*(Note: the desktop GUI currently uses Russian labels.)*
