@@ -1,0 +1,36 @@
+# Bundled portable Python + PyTorch CUDA runtime (~5 GB)
+runtime/
+.venv/
+venv/
+
+# Large binary weights and ffmpeg (published as GitHub Release assets)
+models/*.th
+models/*.pt
+models/*.pkl.gz
+bin/ffmpeg.exe
+
+# Generated beatmaps, playlists, caches, and release archives
+output/
+dist_release/
+_train_cache/
+*.zip
+*.bplist
+
+# Local user preferences
+arcviewer/user_settings.json
+
+# Python bytecode and build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+.env

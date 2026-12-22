@@ -1,0 +1,27 @@
+# PyTorch with CUDA 12.1 (Windows/Linux):
+#   pip install torch==2.4.1+cu121 --extra-index-url https://download.pytorch.org/whl/cu121
+# Or CPU-only:
+#   pip install torch==2.4.1
+--extra-index-url https://download.pytorch.org/whl/cu121
+
+torch==2.4.1+cu121
+demucs==4.0.1
+einops==0.8.2
+julius==0.2.7
+dora-search==0.1.12
+treetable==0.2.6
+pyyaml==6.0.4
+tqdm==4.70.1
+
+librosa==0.10.2.post1
+numpy==1.26.4
+scipy==1.15.3
+soundfile==0.14.0
+mutagen==1.48.1
+numba==0.68.1
+scikit-learn==1.9.1
+
+customtkinter==6.0.0
+pillow==13.0.0
+pygame==2.6.1
+moderngl==5.13.0
