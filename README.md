@@ -22,10 +22,22 @@ Offline **Beat Saber (v3.0.0)** map generator for `.mp3`, `.wav`, `.flac`, and `
 - **Embedded 3D Preview (`ArcViewer`)**:
   - Hardware-accelerated ModernGL renderer (60 FPS) with floor reflections, lasers, rings, HDR bloom, synchronized audio & hitsounds, and keyboard controls (`Space` to play/pause, `←` / `→` to seek).
 
-## Installation (From Source)
+## Installation
+
+### Option 1 — Portable Standalone (Windows x64, Recommended)
+
+No Python setup required — everything is bundled (portable Python, PyTorch with CUDA/CPU support, all neural models, FFmpeg, and the zero-console `BSLG.exe` launcher).
+
+1. Download **`BSLG-Standalone-v1.0.0-win64.7z`** (~1.43 GiB) from **[GitHub Releases](https://github.com/mistercon55/BSLG/releases/tag/v1.0.0)**.
+2. Extract it with [7-Zip](https://www.7-zip.org/) to any folder.
+3. Launch **`BSLG.exe`**.
+
+*(Optional: verify integrity against `SHA256SUMS-standalone.txt`.)*
+
+### Option 2 — From Source
 
 1. Clone this repository (or download the source archive).
-2. Download `BSLG-Standalone-Assets-v1.0.0.zip` from **[GitHub Releases](https://github.com/mistercon55/BSLG/releases/tag/v1.0.0)** and extract it into the project root so you have:
+2. Download `BSLG-Standalone-Assets-v1.0.0.zip` (~158 MiB) from **[GitHub Releases](https://github.com/mistercon55/BSLG/releases/tag/v1.0.0)** and extract it into the project root so you have:
    - `models/955717e8-8726e21a.th` (Demucs weights)
    - `models/htdemucs.yaml`
    - `models/rhythm_gru.pt`

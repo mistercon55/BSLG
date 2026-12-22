@@ -4,9 +4,17 @@ from __future__ import annotations
 
 import ctypes
 import os
+import sys
 import threading
 import tkinter as tk
+import traceback
 from pathlib import Path
+
+# When launched via pythonw.exe (no console), stdout/stderr are None and print() can fail.
+if sys.stdout is None:
+    sys.stdout = open(os.devnull, "w", encoding="utf-8")
+if sys.stderr is None:
+    sys.stderr = open(os.devnull, "w", encoding="utf-8")
 from tkinter import colorchooser, filedialog, messagebox
 from typing import Optional
 
@@ -1662,5 +1670,14 @@ class BeatSaberGenApp(ctk.CTk):
 
 
 if __name__ == "__main__":
-    app = BeatSaberGenApp()
-    app.mainloop()
+    try:
+        app = BeatSaberGenApp()
+        app.mainloop()
+    except Exception:
+        try:
+            log_p = APP_ROOT / "bslg_error.log"
+            log_p.write_text(traceback.format_exc(), encoding="utf-8")
+            messagebox.showerror("BSLG Standalone", f"Startup error. See log:\n{log_p}")
+        except Exception:
+            pass
+        raise
