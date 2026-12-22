@@ -22,6 +22,7 @@ if not hasattr(scipy.signal, "hann"):
 
 from .audio_io import APP_ROOT
 from .features import TARGET_SR, beat_to_time_map, extract_flow_mel_chroma, extract_stem_grid_features
+from .i18n import tr
 
 ProgressCallback = Optional[Callable[[float, str], None]]
 
@@ -124,7 +125,7 @@ def separate_stems_offline(
     dev_label = f"GPU ({torch.cuda.get_device_name(0)})" if use_cuda else "CPU"
 
     if progress_cb:
-        progress_cb(0.05, f"Загрузка модели Demucs ({dev_label}): 0%")
+        progress_cb(0.05, tr(f"Loading Demucs model ({dev_label}): 0%", f"Загрузка модели Demucs ({dev_label}): 0%"))
 
     model = _load_local_htdemucs(device=device)
     source_names = list(model.sources)  # ['drums', 'bass', 'other', 'vocals']
@@ -153,7 +154,7 @@ def separate_stems_offline(
     total_chunks = len(starts)
     for idx, start in enumerate(starts):
         if cancel_event and cancel_event.is_set():
-            raise InterruptedError("Генерация отменена пользователем.")
+            raise InterruptedError(tr("Generation cancelled by user.", "Генерация отменена пользователем."))
 
         end = min(n_samples, start + chunk_len)
         if idx == total_chunks - 1:
@@ -216,7 +217,12 @@ def separate_stems_offline(
 
         if progress_cb:
             frac = (idx + 1) / total_chunks
-            progress_cb(0.06 + 0.40 * frac, f"Разделение стемов Demucs ({'GPU' if use_cuda else 'CPU'}): {int(frac * 100)}%")
+            dev_short = "GPU" if use_cuda else "CPU"
+            pct = int(frac * 100)
+            progress_cb(
+                0.06 + 0.40 * frac,
+                tr(f"Demucs stem separation ({dev_short}): {pct}%", f"Разделение стемов Demucs ({dev_short}): {pct}%"),
+            )
 
     if use_cuda:
         del model
@@ -919,10 +925,10 @@ def analyze_track(
     )
 
     if cancel_event and cancel_event.is_set():
-        raise InterruptedError("Генерация отменена пользователем.")
+        raise InterruptedError(tr("Generation cancelled by user.", "Генерация отменена пользователем."))
 
     if progress_cb:
-        progress_cb(0.47, "Анализ темпа (BPM) и базовой фазы: 5%")
+        progress_cb(0.47, tr("Analyzing tempo (BPM) and beat phase: 5%", "Анализ темпа (BPM) и базовой фазы: 5%"))
 
     drums_mono = np.mean(stems["drums"], axis=0).astype(np.float32)
     bass_mono = np.mean(stems["bass"], axis=0).astype(np.float32)
@@ -940,7 +946,10 @@ def analyze_track(
     duration_sec = stereo.shape[1] / float(sample_rate)
 
     if progress_cb:
-        progress_cb(0.50, f"Темп {bpm:.1f} BPM — расчёт транзиентов и огибающих: 20%")
+        progress_cb(
+            0.50,
+            tr(f"Tempo {bpm:.1f} BPM — computing transients & envelopes: 20%", f"Темп {bpm:.1f} BPM — расчёт транзиентов и огибающих: 20%"),
+        )
 
     hop = 512
     fps = sample_rate / float(hop)
@@ -971,14 +980,14 @@ def analyze_track(
     full_rms, _ = _rms_and_centroid(full_mono, sample_rate, hop)
 
     if progress_cb:
-        progress_cb(0.53, "Спектральный CQT-анализ гармонии и мелодии: 40%")
+        progress_cb(0.53, tr("Spectral CQT harmony & melody analysis: 40%", "Спектральный CQT-анализ гармонии и мелодии: 40%"))
 
     melody_mono = (0.60 * vocals_mono + 0.40 * other_mono).astype(np.float32)
     chroma_mel, cqt_mel_pitch = _compute_cqt_chroma_and_pitch(melody_mono, sample_rate, hop)
     _, cqt_voc_pitch = _compute_cqt_chroma_and_pitch(vocals_mono, sample_rate, hop)
 
     if progress_cb:
-        progress_cb(0.56, "Поиск Downbeat и сдвигов темпа: 55%")
+        progress_cb(0.56, tr("Detecting downbeat & tempo drift: 55%", "Поиск Downbeat и сдвигов темпа: 55%"))
 
     # Align Beat 0 and every 4-beat bar boundary cleanly to true musical Beat 1 (Downbeat)
     downbeat_shift = _detect_downbeat_shift(
@@ -1007,8 +1016,15 @@ def analyze_track(
         total_beats = total_beats_est
 
     if progress_cb:
-        drift_msg = f" (+{len(bpm_changes)} сдвигов)" if bpm_changes else ""
-        progress_cb(0.58, f"Сетка {bpm:.1f} BPM{drift_msg} — такты, триоли и SSM-структура: 65%")
+        drift_en = f" (+{len(bpm_changes)} shifts)" if bpm_changes else ""
+        drift_ru = f" (+{len(bpm_changes)} сдвигов)" if bpm_changes else ""
+        progress_cb(
+            0.58,
+            tr(
+                f"Grid {bpm:.1f} BPM{drift_en} — bars, triplets & SSM structure: 65%",
+                f"Сетка {bpm:.1f} BPM{drift_ru} — такты, триоли и SSM-структура: 65%",
+            ),
+        )
 
     win_sec = min(0.032, beat_dur * 0.095)
     burst_win_sec = min(0.022, beat_dur * 0.082)
@@ -1372,7 +1388,7 @@ def analyze_track(
         return scipy.signal.resample_poly(padded, TARGET_SR // 100, sample_rate // 100).astype(np.float32)
 
     if progress_cb:
-        progress_cb(0.61, "Ресемплинг стемов и признаки ритма: 80%")
+        progress_cb(0.61, tr("Resampling stems & rhythm features: 80%", "Ресемплинг стемов и признаки ритма: 80%"))
 
     stems_16k = {
         "drums": _prep_16k(drums_mono),
@@ -1385,14 +1401,14 @@ def analyze_track(
         stems_16k, TARGET_SR, bpm, total_beats, bpm_changes, 0.0, full_mono=full_16k
     )
     if progress_cb:
-        progress_cb(0.64, "Извлечение мелодии и хромы для нейросети: 92%")
+        progress_cb(0.64, tr("Extracting melody & chroma features: 92%", "Извлечение мелодии и хромы для нейросети: 92%"))
     flow_extra = extract_flow_mel_chroma(
         stems_16k, TARGET_SR, bpm, total_beats, bpm_changes, 0.0
     )
     flow_features = np.concatenate([grid_features, flow_extra], axis=1).astype(np.float32)
 
     if progress_cb:
-        progress_cb(0.66, "Анализ аудио завершён: 100%")
+        progress_cb(0.66, tr("Audio analysis complete: 100%", "Анализ аудио завершён: 100%"))
 
     return AnalysisResult(
         bpm=round(bpm, 3),

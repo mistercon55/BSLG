@@ -38,12 +38,11 @@ Offline **Beat Saber (v3.0.0)** map generator for `.mp3`, `.wav`, `.flac`, and `
 
 ## Controls
 
+- **`EN / RU` toggle** (top-left header) — switches the entire GUI and generation status messages live between English and Russian (persisted to `ui_settings.json`).
 - **`Space`** — play / pause in the 3D preview.
 - **`←` / `→`** — seek backward / forward.
 - **BPM Mode** — `Auto`, `×2`, `÷2`, or enter a custom BPM value.
 - **Mapper Name** — editable in the UI (defaults to `BSLG`).
-
-*(Note: the desktop GUI currently uses Russian labels.)*
 
 ## Training Models on Your Own Map Library
 

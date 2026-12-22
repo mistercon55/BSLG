@@ -12,6 +12,7 @@ from typing import Iterable, List, Optional, Tuple
 from PIL import Image, ImageDraw
 
 from .exporter import sanitize_folder_name
+from .i18n import tr
 
 
 def compute_level_hash(level_dir: Path) -> str:
@@ -105,7 +106,10 @@ def export_bplist(
     out_dir.mkdir(parents=True, exist_ok=True)
     clean_title = (title or "").strip() or f"BSLG Pack ({len(level_entries)})"
     clean_author = (author or "").strip() or "BSLG"
-    clean_desc = (description or "").strip() or f"Создано в BSLG Standalone ({len(level_entries)} треков)"
+    clean_desc = (description or "").strip() or tr(
+        f"Created with BSLG Standalone ({len(level_entries)} tracks)",
+        f"Создано в BSLG Standalone ({len(level_entries)} треков)",
+    )
 
     songs = []
     level_dirs: List[Path] = []

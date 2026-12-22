@@ -18,6 +18,7 @@ _train_cache/
 
 # Local user preferences
 arcviewer/user_settings.json
+ui_settings.json
 
 # Python bytecode and build artifacts
 __pycache__/

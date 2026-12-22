@@ -11,6 +11,7 @@ from typing import Callable, Dict, List, Optional
 from .audio_io import TrackMetadata, export_song_egg, save_cover_jpg
 from .color_palette import LevelColorPalette
 from .flow_rules import DIFFICULTY_PRESETS, PlaystyleSettings, compute_njs_and_offset
+from .i18n import tr
 from .stem_analyzer import AnalysisResult
 
 
@@ -96,7 +97,7 @@ def export_level_folder(
     level_dir.mkdir(parents=True, exist_ok=True)
 
     if progress_cb:
-        progress_cb(0.91, "Запись Info.dat и карт сложности...")
+        progress_cb(0.91, tr("Writing Info.dat & difficulty maps...", "Запись Info.dat и карт сложности..."))
 
     # 1. Info.dat
     difficulties = list(beatmaps.keys())
@@ -123,25 +124,30 @@ def export_level_folder(
 
     # 3. Audio (song.egg) with beat-zero alignment padding
     if progress_cb:
-        progress_cb(0.92, "Кодирование аудио в song.egg: 0%")
+        progress_cb(0.92, tr("Encoding audio to song.egg: 0%", "Кодирование аудио в song.egg: 0%"))
     export_song_egg(
         audio_path=audio_path,
         out_egg_path=level_dir / "song.egg",
         pad_start_sec=analysis.pad_start_sec,
         duration_sec=analysis.duration_sec,
-        progress_cb=(lambda frac: progress_cb(0.92 + 0.06 * frac, f"Кодирование аудио в song.egg: {int(frac * 100)}%")) if progress_cb else None,
+        progress_cb=(
+            lambda frac: progress_cb(
+                0.92 + 0.06 * frac,
+                tr(f"Encoding audio to song.egg: {int(frac * 100)}%", f"Кодирование аудио в song.egg: {int(frac * 100)}%"),
+            )
+        ) if progress_cb else None,
     )
 
     # 4. Cover art (cover.jpg)
     if progress_cb:
-        progress_cb(0.985, "Сохранение обложки cover.jpg...")
+        progress_cb(0.985, tr("Saving cover.jpg...", "Сохранение обложки cover.jpg..."))
     save_cover_jpg(meta=meta, out_cover_path=level_dir / "cover.jpg", bpm=analysis.bpm)
 
     # 5. Optional .zip archive
     zip_path: Optional[Path] = None
     if make_zip:
         if progress_cb:
-            progress_cb(0.992, "Упаковка .zip архива...")
+            progress_cb(0.992, tr("Packing .zip archive...", "Упаковка .zip архива..."))
         zip_path = output_root / f"{level_dir.name}.zip"
         with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
             for item in sorted(level_dir.iterdir()):

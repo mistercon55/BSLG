@@ -11,6 +11,7 @@ from typing import Callable, Dict, List, Optional, Tuple
 import numpy as np
 
 from .features import beat_to_time_map
+from .i18n import tr
 from .flow_rules import (
     BACKHAND,
     DIFFICULTY_PRESETS,
@@ -1961,12 +1962,12 @@ def generate_difficulty_map(
             pct = int(max(0.0, min(1.0, frac)) * 100)
             progress_cb(max(0.0, min(1.0, frac)), f"{cfg.name}: {stage_txt} ({pct}%)")
 
-    _emit(0.04, "отбор событий (Rhythm GRU)")
+    _emit(0.04, tr("event selection (Rhythm GRU)", "отбор событий (Rhythm GRU)"))
     rhythm_model = _get_rhythm_model()
     flow_model = _get_flow_model()
     phrase_bank = _get_phrase_bank()
     events, p_arc, p_chain, p_bomb = _extract_musical_events(analysis, cfg, rhythm_model, st_cfg)
-    _emit(0.12, "поиск фраз в базе")
+    _emit(0.12, tr("searching phrase bank", "поиск фраз в базе"))
     phrase_priors = _build_phrase_priors(analysis, events, cfg, st_cfg.mobility, phrase_bank)
 
     flow_preds: Optional[Dict[str, np.ndarray]] = None
@@ -1974,7 +1975,7 @@ def generate_difficulty_map(
     if flow_model is not None and flow_feats is not None and events:
         ev_slots = np.array([ev.slot_idx for ev in events], dtype=np.int64)
         ev_doubles = np.array([1 if ev.is_double else 0 for ev in events], dtype=np.int64)
-        _emit(0.18, "MaskGIT (1-й проход)")
+        _emit(0.18, tr("MaskGIT (pass 1)", "MaskGIT (1-й проход)"))
         flow_preds = predict_flow_sequence(flow_model, ev_slots, ev_doubles, flow_feats, cfg.name)
 
         # Stage 2: Extract high-confidence anchor events (doubles, drop starts, strong downbeat accents)
@@ -1989,7 +1990,12 @@ def generate_difficulty_map(
             phrase_priors=phrase_priors,
             beam_width=10,
             jitter_scale=0.02,
-            progress_cb=(lambda bp: _emit(0.22 + 0.18 * bp, f"черновой проход {int(bp * 100)}%")) if progress_cb else None,
+            progress_cb=(
+                lambda bp: _emit(
+                    0.22 + 0.18 * bp,
+                    tr(f"draft pass {int(bp * 100)}%", f"черновой проход {int(bp * 100)}%"),
+                )
+            ) if progress_cb else None,
         )
         n_ev = len(events)
         a_lc = np.full(n_ev, CELL_MASK, dtype=np.int64)
@@ -2021,7 +2027,7 @@ def generate_difficulty_map(
                 a_rc[ei], a_rd[ei] = rp
                 has_any_anchor = True
         if has_any_anchor:
-            _emit(0.44, "MaskGIT (2-й проход по якорям)")
+            _emit(0.44, tr("MaskGIT (pass 2 with anchors)", "MaskGIT (2-й проход по якорям)"))
             flow_preds = predict_flow_sequence(
                 flow_model,
                 ev_slots,
@@ -2054,7 +2060,12 @@ def generate_difficulty_map(
             phrase_priors=phrase_priors,
             beam_width=12,
             jitter_scale=jit_s,
-            progress_cb=(lambda bp, lo=c_lo, hi=c_hi, idx_c=ci: _emit(lo + (hi - lo) * bp, f"хореография {idx_c + 1}/{n_cands}")) if progress_cb else None,
+            progress_cb=(
+                lambda bp, lo=c_lo, hi=c_hi, idx_c=ci: _emit(
+                    lo + (hi - lo) * bp,
+                    tr(f"choreography {idx_c + 1}/{n_cands}", f"хореография {idx_c + 1}/{n_cands}"),
+                )
+            ) if progress_cb else None,
         )
         qual = _evaluate_chart_quality(events, c_notes)
         combined_rank = qual + (beam_sc / max(1.0, float(len(events)))) * 0.65
@@ -2062,7 +2073,7 @@ def generate_difficulty_map(
             best_total_metric = combined_rank
             best_pack = (c_notes, c_by_hand, c_occ)
 
-    _emit(0.95, "стаки, арки, цепи и стены")
+    _emit(0.95, tr("stacks, arcs, chains & walls", "стаки, арки, цепи и стены"))
 
     if best_pack is not None:
         color_notes, notes_by_hand, occupied_beats = best_pack

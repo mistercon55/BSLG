@@ -12,6 +12,7 @@ from .choreographer import generate_difficulty_map
 from .color_palette import LevelColorPalette, extract_palette_from_image
 from .exporter import export_level_folder
 from .flow_rules import PlaystyleSettings
+from .i18n import tr
 from .lightshow import generate_lightshow
 from .stem_analyzer import ProgressCallback, analyze_track
 
@@ -51,10 +52,10 @@ def generate_beat_saber_map(
 ) -> GenerationStats:
     """Run complete offline audio -> Beat Saber level folder pipeline."""
     if not options.audio_path.is_file():
-        raise FileNotFoundError(f"Файл не найден: {options.audio_path}")
+        raise FileNotFoundError(tr(f"File not found: {options.audio_path}", f"Файл не найден: {options.audio_path}"))
 
     if progress_cb:
-        progress_cb(0.01, "Чтение тегов и обложки (0%)...")
+        progress_cb(0.01, tr("Reading tags & cover art (0%)...", "Чтение тегов и обложки (0%)..."))
 
     meta = extract_metadata(options.audio_path)
     if options.title and options.title.strip():
@@ -63,15 +64,15 @@ def generate_beat_saber_map(
         meta.artist = options.artist.strip()
 
     if progress_cb:
-        progress_cb(0.02, "Декодирование аудио в PCM (FFmpeg)...")
+        progress_cb(0.02, tr("Decoding audio to PCM (FFmpeg)...", "Декодирование аудио в PCM (FFmpeg)..."))
 
     stereo = decode_audio_stereo(options.audio_path, sample_rate=44100)
 
     if progress_cb:
-        progress_cb(0.04, "Аудио декодировано: 100%")
+        progress_cb(0.04, tr("Audio decoded: 100%", "Аудио декодировано: 100%"))
 
     if cancel_event and cancel_event.is_set():
-        raise InterruptedError("Генерация отменена пользователем.")
+        raise InterruptedError(tr("Generation cancelled by user.", "Генерация отменена пользователем."))
 
     analysis = analyze_track(
         stereo=stereo,
@@ -83,10 +84,10 @@ def generate_beat_saber_map(
     )
 
     if cancel_event and cancel_event.is_set():
-        raise InterruptedError("Генерация отменена пользователем.")
+        raise InterruptedError(tr("Generation cancelled by user.", "Генерация отменена пользователем."))
 
     if progress_cb:
-        progress_cb(0.67, "Генерация светового шоу: 100%")
+        progress_cb(0.67, tr("Generating lightshow: 100%", "Генерация светового шоу: 100%"))
 
     light_events = generate_lightshow(analysis)
 
@@ -99,7 +100,7 @@ def generate_beat_saber_map(
 
     for idx, diff in enumerate(options.difficulties):
         if cancel_event and cancel_event.is_set():
-            raise InterruptedError("Генерация отменена пользователем.")
+            raise InterruptedError(tr("Generation cancelled by user.", "Генерация отменена пользователем."))
         d_lo = 0.68 + 0.22 * (idx / float(n_diffs))
         d_hi = 0.68 + 0.22 * ((idx + 1) / float(n_diffs))
         diff_cb = (lambda lp, msg, lo=d_lo, hi=d_hi: progress_cb(lo + (hi - lo) * lp, msg)) if progress_cb else None
@@ -115,7 +116,7 @@ def generate_beat_saber_map(
             "lights": len(bm["basicBeatmapEvents"]),
         }
         if progress_cb:
-            progress_cb(d_hi, f"{diff}: готово (100%)")
+            progress_cb(d_hi, tr(f"{diff}: done (100%)", f"{diff}: готово (100%)"))
 
     active_palette: Optional[LevelColorPalette] = None
     c_mode = (options.color_mode or "default").strip().lower()
@@ -141,7 +142,7 @@ def generate_beat_saber_map(
     )
 
     if progress_cb:
-        progress_cb(1.0, "Готово! 100%")
+        progress_cb(1.0, tr("Done! 100%", "Готово! 100%"))
 
     return GenerationStats(
         level_dir=level_dir,

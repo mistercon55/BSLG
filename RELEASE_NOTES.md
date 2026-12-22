@@ -21,10 +21,9 @@ First public release of **BSLG Standalone** — an offline **Beat Saber (v3.0.0)
 - Custom color palettes extracted directly from cover art (no artificial clamping or hue shifts) or set manually in HEX — with accurate dark/black cube rendering in `ArcViewer`.
 - Batch processing and `.bplist` playlist generation with exact Beat Saber SHA-1 hashing and single-track cover selection.
 - Detailed per-stage progress bar and 3D preview with audio, hitsounds, and keyboard controls (`Space`, `←`, `→`).
+- Built-in **EN / RU** language toggle in the header (defaults to English, persists across restarts, updates UI and live generation statuses).
 
 ## Quick Start
 1. Clone this repository (or download the source archive) and extract `BSLG-Standalone-Assets-v1.0.0.zip` into the project root.
 2. Run `setup.bat` (requires Python 3.11+ in `PATH`).
 3. Run `run.bat`.
-
-*(Note: the desktop GUI currently uses Russian labels.)*
